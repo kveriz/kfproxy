@@ -61,7 +61,7 @@ spec:
             name: {{ .Chart.Name }}-producer-properties-configmap
         - name: {{ .Chart.Name }}-client-volume
           secret:
-            secretName: {{ .Chart.Name }}-client-secret
+            secretName: {{ default (print "%s-client-secret" .Chart.Name) .Values.client.secretName }}
             items:
               - key: ca.crt
                 path: ca.crt

@@ -20,8 +20,13 @@ func New(a string) *Server {
 
 func (s *Server) Serve(f func(w http.ResponseWriter, r *http.Request)) {
 	s.server.HandleFunc("/publish", f)
+	s.server.HandleFunc("/health", s.readiness)
 	fmt.Println("starting server...")
 	if err := http.ListenAndServe(s.address, s.server); err != nil {
 		log.Fatal(err)
 	}
+}
+
+func (s Server) readiness(w http.ResponseWriter, r *http.Request) {
+	w.Write([]byte("Healthy"))
 }

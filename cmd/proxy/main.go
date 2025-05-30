@@ -58,8 +58,17 @@ func main() {
 	log.Print("reading of config file is complete")
 
 	s := server.New(port)
-	cfg := kafka.NewConfig(opts)
-	kf := kafka.New(*cfg)
+	producerCfg := kafka.NewConfig(opts, "producer")
+	consumeCfg := kafka.NewConfig(opts, "consumer")
+	pkf := kafka.NewProducer(*producerCfg)
+	ckf := kafka.NewConsumer(*consumeCfg)
 
-	s.Serve(kf.ServeHTTP)
+	ckf.Consume()
+
+	s.RegisterHandler("/publish", pkf.Produce)
+	s.RegisterHandler("/topicList", ckf.GetTopics)
+	s.RegisterHandler("/getMessageByKey", ckf.GetMessageByKey)
+	s.RegisterHandler("/flushStorage", ckf.Flush)
+
+	s.Serve()
 }

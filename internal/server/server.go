@@ -18,9 +18,13 @@ func New(a string) *Server {
 	}
 }
 
-func (s *Server) Serve(f func(w http.ResponseWriter, r *http.Request)) {
-	s.server.HandleFunc("/publish", f)
+func (s *Server) RegisterHandler(prefix string, f func(w http.ResponseWriter, r *http.Request)) {
+	s.server.HandleFunc(prefix, f)
+}
+
+func (s *Server) Serve() {
 	s.server.HandleFunc("/health", s.readiness)
+
 	fmt.Println("starting server...")
 	if err := http.ListenAndServe(s.address, s.server); err != nil {
 		log.Fatal(err)

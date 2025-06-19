@@ -1,7 +1,6 @@
 package server
 
 import (
-	"fmt"
 	"log"
 	"net/http"
 )
@@ -25,7 +24,7 @@ func (s *Server) RegisterHandler(prefix string, f func(w http.ResponseWriter, r 
 func (s *Server) Serve() {
 	s.server.HandleFunc("/health", s.readiness)
 
-	fmt.Println("starting server...")
+	log.Println("starting server...")
 	if err := http.ListenAndServe(s.address, s.server); err != nil {
 		log.Fatal(err)
 	}

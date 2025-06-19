@@ -68,7 +68,9 @@ func main() {
 	s.RegisterHandler("/publish", pkf.Produce)
 	s.RegisterHandler("/topicList", ckf.GetTopics)
 	s.RegisterHandler("/getMessageByKey", ckf.GetMessageByKey)
+	s.RegisterHandler("/getMessageByMdmId", ckf.GetMessageByMdmId)
 	s.RegisterHandler("/flushStorage", ckf.Flush)
+	s.RegisterHandler("/show", ckf.Show)
 
 	s.Serve()
 }

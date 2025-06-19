@@ -56,17 +56,51 @@ func (m *InMemory) AddOrReplace(t *string, uuid string, v map[string]interface{}
 	return nil
 }
 
-func (m *InMemory) GetMessageFromTopicByKey(t, id string) map[string]interface{} {
-	var res map[string]interface{}
-
-	if val, ok := m.topicContent[t][id]; !ok {
-		log.Printf("Message with id %s was not found in %s topic's storage", id, t)
-		return nil
-	} else {
-		res = val
+func (m *InMemory) GetMessageFromTopicByKey(t, id string) (val map[string]interface{}) {
+	log.Println(id)
+	if val, ok := m.topicContent[t][id]; ok {
+		return val
 	}
+	log.Printf("Message with id %s was not found in %s topic's storage", id, t)
+	return nil
+}
 
-	return res
+func (m *InMemory) GetMessageByMdmId(t, id string, filters []string) map[string]interface{} {
+	for _, filter := range filters {
+		if val, found := m.topicContent[t][fmt.Sprintf("%s-%s", filter, id)]; found {
+			return val
+		}
+	}
+	log.Printf("Message with id %s and was not found in %s topic's storage", id, t)
+	return nil
+}
+
+// func traverse(m map[string]interface{}, filters []string) bool {
+// 	for _, filter := range filters {
+//
+// 	}
+//
+// 	return false
+// }
+
+func traverseNested(m map[string]interface{}, filter string) bool {
+	for _, value := range m {
+		switch v := value.(type) {
+		case map[string]interface{}:
+			if _, found := v[filter]; found {
+				return true
+			}
+		case []interface{}:
+			for _, item := range v {
+				if nestedMap, ok := item.(map[string]interface{}); ok {
+					if found := traverseNested(nestedMap, filter); found {
+						return true
+					}
+				}
+			}
+		}
+	}
+	return false
 }
 
 func (m *InMemory) String() string {

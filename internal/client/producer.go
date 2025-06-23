@@ -100,10 +100,33 @@ func (c *Producer) Produce(w http.ResponseWriter, r *http.Request) {
 }
 
 func (c *Producer) produce(t []string, k string, v map[string]any) error {
-	value, err := json.Marshal(v)
-	if err != nil {
-		log.Fatal(err)
+	var err error
+	var payload []byte
+	var headers []kafka.Header
+
+	for _, v := range v {
+		switch t := v.(type) {
+		case map[string]interface{}:
+			if payload, err = json.Marshal(t); err != nil {
+				log.Fatal(err)
+			}
+		case []interface{}:
+			for _, value := range t {
+				switch v := value.(type) {
+				case map[string]any:
+					key := v["key"]
+					val := v["value"]
+					h := kafka.Header{
+						Key:   key.(string),
+						Value: []byte(val.(string)),
+					}
+					headers = append(headers, h)
+				}
+
+			}
+		}
 	}
+
 	topics := strings.Split(t[0], ",")
 	go func(t []string) {
 		for i, _ := range t {
@@ -114,7 +137,8 @@ func (c *Producer) produce(t []string, k string, v map[string]any) error {
 
 			msg := &kafka.Message{
 				TopicPartition: *topic,
-				Value:          value,
+				Value:          payload,
+				Headers:        headers,
 				Key:            []byte(k),
 				Timestamp:      time.Now(),
 			}

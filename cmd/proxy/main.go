@@ -66,6 +66,7 @@ func main() {
 	ckf.Consume()
 
 	s.RegisterHandler("/publish", pkf.Produce)
+	s.RegisterHandler("/publishWithHeaders", pkf.ProduceWithHeaders)
 	s.RegisterHandler("/topicList", ckf.GetTopics)
 	s.RegisterHandler("/getMessageByKey", ckf.GetMessageByKey)
 	s.RegisterHandler("/getMessageByMdmId", ckf.GetMessageByMdmId)

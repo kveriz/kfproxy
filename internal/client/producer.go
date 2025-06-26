@@ -38,7 +38,7 @@ func (c *Producer) ProduceWithHeaders(w http.ResponseWriter, r *http.Request) {
 
 	serverError := func(text string, e error) {
 		w.WriteHeader(http.StatusInternalServerError)
-		log.Fatal(text, e)
+		log.Println(text, e)
 	}
 
 	var uuid u.UUID
@@ -123,7 +123,7 @@ func (c *Producer) Produce(w http.ResponseWriter, r *http.Request) {
 
 	serverError := func(text string, e error) {
 		w.WriteHeader(http.StatusInternalServerError)
-		log.Fatal(text, e)
+		log.Println(text, e)
 	}
 
 	var uuid u.UUID
@@ -184,6 +184,7 @@ func (c *Producer) Produce(w http.ResponseWriter, r *http.Request) {
 	w.Write([]byte(fmt.Sprintf("Message was successfully published to topic %v with key %s", topics, key)))
 }
 
+// TODO
 func hasHeaders(v map[string]any) ([]interface{}, bool) {
 	for _, v := range v {
 		switch t := v.(type) {
@@ -213,6 +214,7 @@ func getHeaders(h []interface{}) []kafka.Header {
 
 	return headers
 }
+
 func (c *Producer) produceMessage(t []string, k string, m kafka.Message) (err error) {
 	topics := strings.Split(t[0], ",")
 	go func(t []string) {

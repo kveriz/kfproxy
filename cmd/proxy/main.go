@@ -63,7 +63,7 @@ func main() {
 	pkf := kafka.NewProducer(*producerCfg)
 	ckf := kafka.NewConsumer(*consumeCfg)
 
-	ckf.Consume()
+	ckf.Consume("")
 
 	s.RegisterHandler("/publish", pkf.Produce)
 	s.RegisterHandler("/publishWithHeaders", pkf.ProduceWithHeaders)

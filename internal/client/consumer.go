@@ -42,6 +42,7 @@ func NewConsumer(c KFConfig) *Consumer {
 	}
 }
 
+// TODO think about making topic as path part instead of query parameter
 func (c *Consumer) GetMessageByKey(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodGet {
 		w.WriteHeader(405)
@@ -128,23 +129,11 @@ func (c *Consumer) GetTopics(w http.ResponseWriter, r *http.Request) {
 	w.Write([]byte("I am working!"))
 }
 
-func (c *Consumer) Consume() {
-	//var topics []string
-	//
-	//if tl, ok := os.LookupEnv("TOPIC_LIST"); ok {
-	//	topics = strings.Split(tl, ",")
-	//} else {
-	//	log.Printf("topics list parsing error. Make shure TOPIC_LIST env variable exists")
-	//}
-
-	topicMask := ""
-
-	// log.Println(c.consumer.String())
-
-	list, err := c.consumer.GetMetadata(&topicMask, true, 1500)
+func (c *Consumer) Consume(mask string) {
+	list, err := c.consumer.GetMetadata(&mask, true, 1500)
 
 	if err != nil {
-		log.Printf("Get topics metadata error: %v", err)
+		log.Printf("get topics metadata error: %v", err)
 	}
 
 	var topics []string
@@ -154,93 +143,18 @@ func (c *Consumer) Consume() {
 		topics = append(topics, v.Topic)
 	}
 
-	// log.Println(topics)
+	log.Println("subscibed to topics:", topics)
 
 	if err := c.consume(topics); err != nil {
 		log.Fatal(err)
 	}
 }
 
-// func (c *Consumer) isFiltered(message map[string]interface{}) (string, bool) {
-// 	// log.Println("processing incoming message:", message)
-// 	if message == nil {
-// 		log.Println("args is nil. skip")
-// 		return "", false
-// 	}
-//
-// 	for _, filter := range c.filters {
-// 		log.Println("processing incoming message:", message)
-// 		for key := range message {
-// 			log.Printf("try to apply %s filter to key: %v\n", filter, key)
-// 			if key == filter {
-// 				return fmt.Sprint(message[key]), true
-// 			} else {
-// 				var nest map[string]interface{}
-//
-// 				value, err := json.Marshal(message[key])
-// 				if err != nil {
-// 					log.Println("nested map marshaling error:", err)
-// 					continue
-// 				}
-//
-// 				log.Println(nest)
-//
-// 				err = json.Unmarshal(value, &nest)
-//
-// 				if err != nil {
-// 					log.Println("nested map unmarshaling error:", err)
-// 					continue
-// 				}
-//
-// 				c.isFiltered(nest)
-// 			}
-// 		}
-// 	}
-//
-// 	return "", false
-// }
-
-// func (c *Consumer) isFiltered(message map[string]interface{}) (string, bool) {
-// 	if message == nil {
-// 		return "", false
-// 	}
-//
-// 	for _, filter := range c.filters {
-// 		for key, value := range message {
-// 			// Проверка прямого совпадения ключа
-// 			if key == filter {
-// 				return fmt.Sprint(value), true
-// 			}
-//
-// 			// Обработка вложенных map
-// 			if nested, ok := value.(map[string]interface{}); ok {
-// 				if result, found := c.isFiltered(nested); found {
-// 					return result, true // Возврат при нахождении вложенного совпадения
-// 				}
-// 			}
-//
-// 			// Дополнительно: обработка вложенных структур в массивах
-// 			if arr, ok := value.([]interface{}); ok {
-// 				for _, item := range arr {
-// 					if nested, ok := item.(map[string]interface{}); ok {
-// 						if result, found := c.isFiltered(nested); found {
-// 							return result, true
-// 						}
-// 					}
-// 				}
-// 			}
-// 		}
-// 	}
-// 	return "", false
-// }
-//
-
 func (c *Consumer) isFiltered(message map[string]interface{}) (string, bool) {
 	if message == nil {
 		return "", false
 	}
 
-	// Сначала проверим прямые совпадения на текущем уровне
 	for _, filter := range c.filters {
 		if val, exists := message[filter]; exists {
 			log.Printf("filtered message by: %s, using value %s as message key", filter, fmt.Sprintf("%s-%s", filter, val))
@@ -248,7 +162,6 @@ func (c *Consumer) isFiltered(message map[string]interface{}) (string, bool) {
 		}
 	}
 
-	// Затем проверим вложенные структуры
 	for _, value := range message {
 		switch v := value.(type) {
 		case map[string]interface{}:
@@ -270,48 +183,12 @@ func (c *Consumer) isFiltered(message map[string]interface{}) (string, bool) {
 	return "", false
 }
 
-// func (c *Consumer) isFilteredBytes(event []byte) (string, bool) {
-// 	// log.Println("processing incoming message:", message)
-// 	if len(event) == 0 {
-// 		return "", false
-// 	}
-//
-// 	var message map[string]interface{}
-//
-// 	err := json.Unmarshal(event, &message)
-//
-// 	if err != nil {
-// 		log.Println("outer map unmarshaling error:", err)
-// 		return "", false
-// 	}
-//
-// 	for _, filter := range c.filters {
-// 		log.Println("processing incoming message:", message)
-// 		for key := range message {
-// 			log.Printf("try to apply %s filter to key: %v\n", filter, key)
-// 			if key == filter {
-// 				return fmt.Sprint(message[key]), true
-// 			} else {
-// 				value, err := json.Marshal(message[key])
-// 				if err != nil {
-// 					log.Println("nested map marshaling error:", err)
-// 					continue
-// 				}
-//
-// 				c.isFilteredBytes(value)
-// 			}
-// 		}
-// 	}
-//
-// 	return "", false
-// }
-
 func (c *Consumer) consume(t []string) error {
 	err := c.consumer.SubscribeTopics(t, nil)
 	// defer c.consumer.Close()
 
 	if err != nil {
-		log.Printf("Subscription error: %v", err)
+		log.Printf("subscription error: %v", err)
 	}
 
 	go func() {
@@ -321,9 +198,6 @@ func (c *Consumer) consume(t []string) error {
 			e := c.consumer.Poll(100)
 			switch ev := e.(type) {
 			case *kafka.Message:
-				// application-specific processing
-				// log.Println(ev.String())
-				// log.Println(ev.Key, string(ev.Value))
 				message := make(map[string]interface{})
 
 				if err := json.Unmarshal(ev.Value, &message); err != nil {
@@ -334,29 +208,12 @@ func (c *Consumer) consume(t []string) error {
 					return fmt.Sprintf("%v", i)
 				}
 
-				//if key, ok := c.isFilteredBytes(ev.Value); ok {
-				//	var message map[string]interface{}
-				//
-				//	err := json.Unmarshal(ev.Value, &message)
-				//
-				//	if err != nil {
-				//		log.Println("outer map unmarshaling error:", err)
-				//	}
-				//	log.Println("catch:", message)
-				//	log.Printf("using value %v as message key:", key)
-				//	_ = c.storage.AddOrReplace(ev.TopicPartition.Topic, keyToString(key), message)
-				//}
-
 				if key, filtered := c.isFiltered(message); filtered {
-					// log.Println("catch:", message)
-					// log.Printf("using value %v as message key", key)
 					_ = c.storage.AddOrReplace(ev.TopicPartition.Topic, keyToString(key), message)
 				}
 			case kafka.Error:
 				fmt.Fprintf(os.Stderr, "%% Error: %v\n", e)
 				run = false
-				// default:
-				// 	continue
 			}
 		}
 	}()

@@ -28,23 +28,6 @@ func (m *InMemory) AddOrReplace(t *string, uuid string, v map[string]interface{}
 	m.mu.Lock()
 	defer m.mu.Unlock()
 
-	// tmp := make(map[string]interface{}, 0)
-	// if val, exists := m.topicContent[t]; exists {
-	// 	tmp = val
-	// 	tmp = append(tmp, v)
-	// 	m.topicContent[t] = tmp
-	// } else {
-	// 	tmp = append(tmp, v)
-	// 	m.topicContent[t] = tmp
-	// }
-
-	// log.Println(t)
-	// log.Println(&t)
-	//
-	// log.Println(v)
-	//
-	// log.Println(m.String())
-
 	if _, ok := m.topicContent[*t]; !ok {
 		m.topicContent[*t] = make(map[string]map[string]interface{})
 		m.topicContent[*t][uuid] = v
@@ -52,7 +35,6 @@ func (m *InMemory) AddOrReplace(t *string, uuid string, v map[string]interface{}
 		m.topicContent[*t][uuid] = v
 	}
 
-	// log.Println(m.String())
 	return nil
 }
 
@@ -75,14 +57,7 @@ func (m *InMemory) GetMessageByMdmId(t, id string, filters []string) map[string]
 	return nil
 }
 
-// func traverse(m map[string]interface{}, filters []string) bool {
-// 	for _, filter := range filters {
-//
-// 	}
-//
-// 	return false
-// }
-
+// TODO
 func traverseNested(m map[string]interface{}, filter string) bool {
 	for _, value := range m {
 		switch v := value.(type) {

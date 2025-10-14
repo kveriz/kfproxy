@@ -10,6 +10,7 @@ import (
 
 	"github.com/confluentinc/confluent-kafka-go/v2/kafka"
 
+	"github.com/kveriz/kfproxy/internal/server"
 	inmem "github.com/kveriz/kfproxy/internal/storage"
 )
 
@@ -52,22 +53,27 @@ func (c *Consumer) GetMessageByKey(w http.ResponseWriter, r *http.Request) {
 	key := r.URL.Query().Get("messageKey")
 	topic := r.URL.Query().Get("topic")
 
-	res := c.storage.GetMessageFromTopicByKey(topic, key)
-
 	var response []byte
 	var err error
 
+	t := &server.Response{
+		Resp: make(map[string]any),
+	}
+
+	res := c.storage.GetMessageFromTopicByKey(topic, key)
+
 	if res != nil {
-		if response, err = json.Marshal(res); err != nil {
+		t.Resp = res
+		if response, err = json.Marshal(t.Resp); err != nil {
 			log.Println("marshaling error:", err)
 			w.WriteHeader(http.StatusInternalServerError)
 		}
+		w.Header().Set("Content-Type", "application/json")
 		w.Write(response)
 	} else {
 		w.WriteHeader(http.StatusBadRequest)
 		w.Write([]byte(fmt.Sprintf("Message with key %s does not exist", key)))
 	}
-
 }
 
 func (c *Consumer) GetMessageByMdmId(w http.ResponseWriter, r *http.Request) {
@@ -89,17 +95,23 @@ func (c *Consumer) GetMessageByMdmId(w http.ResponseWriter, r *http.Request) {
 	var response []byte
 	var err error
 
+	t := &server.Response{
+		Resp: make(map[string]any),
+	}
+
 	res := c.storage.GetMessageByMdmId(topic, mdmId, c.filters)
 
 	if res != nil {
-		if response, err = json.Marshal(res); err != nil {
+		t.Resp = res
+		if response, err = json.Marshal(t.Resp); err != nil {
 			log.Println("marshaling error:", err)
 			w.WriteHeader(http.StatusInternalServerError)
 		}
+		w.Header().Set("Content-Type", "application/json")
 		w.Write(response)
 	} else {
 		w.WriteHeader(http.StatusBadRequest)
-		w.Write([]byte(fmt.Sprintf("Message with mdmId %s does not exist", mdmId)))
+		fmt.Fprintf(w, (fmt.Sprintf("Message with mdmId %s does not exist", mdmId)))
 	}
 }
 func (c *Consumer) Show(w http.ResponseWriter, r *http.Request) {

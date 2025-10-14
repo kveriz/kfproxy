@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/confluentinc/confluent-kafka-go/v2/kafka"
+	"github.com/kveriz/kfproxy/internal/server"
 
 	u "github.com/google/uuid"
 )
@@ -112,7 +113,23 @@ func (c *Producer) ProduceWithHeaders(w http.ResponseWriter, r *http.Request) {
 		log.Fatal(err)
 	}
 
-	w.Write([]byte(fmt.Sprintf("Message was successfully published to topic %v with key %s", topics, key)))
+	m := make(map[string]any)
+
+	m["topics"] = topics
+	m["key"] = key
+
+	t := &server.Response{
+		Resp: m,
+	}
+
+	resp, err := json.Marshal(t)
+
+	if err != nil {
+		log.Println(err)
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	w.Write(resp)
 }
 
 func (c *Producer) Produce(w http.ResponseWriter, r *http.Request) {
@@ -181,7 +198,23 @@ func (c *Producer) Produce(w http.ResponseWriter, r *http.Request) {
 		log.Fatal(err)
 	}
 
-	w.Write([]byte(fmt.Sprintf("Message was successfully published to topic %v with key %s", topics, key)))
+	m := make(map[string]any)
+
+	m["topics"] = topics
+	m["key"] = key
+
+	t := &server.Response{
+		Resp: m,
+	}
+
+	resp, err := json.Marshal(t)
+
+	if err != nil {
+		log.Println(err)
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	w.Write(resp)
 }
 
 // TODO

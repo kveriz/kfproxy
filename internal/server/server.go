@@ -5,6 +5,10 @@ import (
 	"net/http"
 )
 
+type Response struct {
+	Resp map[string]any `json:"response"`
+}
+
 type Server struct {
 	server  *http.ServeMux
 	address string

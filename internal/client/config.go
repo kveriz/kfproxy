@@ -14,7 +14,7 @@ type KFConfig struct {
 
 type Config map[string]KFConfig
 
-func NewConfig(m map[string]interface{}, kind string) *KFConfig {
+func NewConfig(m map[string]any, kind string) *KFConfig {
 	cfg := &kafka.ConfigMap{}
 
 	for k, v := range m {

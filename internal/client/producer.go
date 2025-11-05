@@ -12,6 +12,8 @@ import (
 	"github.com/confluentinc/confluent-kafka-go/v2/kafka"
 	"github.com/kveriz/kfproxy/internal/server"
 
+	i "github.com/kveriz/kfproxy/internal/init"
+
 	u "github.com/google/uuid"
 )
 
@@ -19,7 +21,7 @@ type Producer struct {
 	producer *kafka.Producer
 }
 
-func NewProducer(c KFConfig) *Producer {
+func NewProducer(c i.KFConfig) *Producer {
 	producer, err := kafka.NewProducer(c.CFG)
 
 	if err != nil {
@@ -29,6 +31,10 @@ func NewProducer(c KFConfig) *Producer {
 	return &Producer{
 		producer: producer,
 	}
+}
+
+func (c *Producer) String() string {
+	return c.producer.String()
 }
 
 func (c *Producer) ProduceWithHeaders(w http.ResponseWriter, r *http.Request) {

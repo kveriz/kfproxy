@@ -10,7 +10,7 @@ FROM --platform=${PLATFORM} alpine:edge AS build
 
 WORKDIR /app
 
-COPY ../.. ./
+COPY . .
 RUN apk add --no-cache --update go gcc g++ libc-dev git make build-base
 
 RUN go env -w GO111MODULE=on && \
@@ -25,4 +25,4 @@ WORKDIR /app
 
 COPY --from=build /kfproxy /app/kfproxy
 
-ENTRYPOINT [ "/app/kfproxy", "-port", ":8080" ]
+ENTRYPOINT [ "/app/kfproxy" ]

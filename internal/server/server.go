@@ -22,6 +22,8 @@ func New(a string) *Server {
 }
 
 func (s *Server) RegisterHandler(prefix string, f func(w http.ResponseWriter, r *http.Request)) {
+	log.Printf("register handler: %s", prefix)
+	log.Printf("type: %T", prefix)
 	s.server.HandleFunc(prefix, f)
 }
 

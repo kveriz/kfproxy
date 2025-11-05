@@ -13,7 +13,7 @@ spec:
     metadata:
       {{- with .Values.podAnnotations }}
       annotations:
-        {{- toYaml . | nindent 8 }}
+        {{- tpl (toYaml .) $ | nindent 8 }}
       {{- end }}
       labels:
         {{- include "kfproxy.selectorLabels" . | nindent 8 }}
@@ -43,22 +43,29 @@ spec:
             - name: http
               containerPort: {{ .Values.config.port | default 8080 }}
               protocol: TCP
-          {{- if .Values.config.port }}
-          command: [ "/app/kfproxy" ]
-          args: [ "-port", ":{{ .Values.config.port }}" ]
+          {{- with .Values.args }}
+          args:
+            {{- toYaml . | nindent 12 }}
           {{- end }}
+          args:
+          - -port
+          - :8080
+          - -config
+          - /app/config.yaml
           resources:
             {{- toYaml .Values.resources | nindent 12 }}
           volumeMounts:
-            - name: {{ .Chart.Name }}-producer-config-volume
+            - name: {{ .Chart.Name }}-app-config-volume
               mountPath: {{ .Values.config.mounts.config }}
+              subPath: config.yaml
+              readOnly: true
             - name: {{ .Chart.Name }}-client-volume
               mountPath: {{ .Values.config.mounts.certs }}
               readOnly: true
       volumes:
-        - name: {{ .Chart.Name }}-producer-config-volume
+        - name: {{ .Chart.Name }}-app-config-volume
           configMap:
-            name: {{ .Chart.Name }}-producer-properties-configmap
+            name: {{ .Chart.Name }}-app-config-configmap
         - name: {{ .Chart.Name }}-client-volume
           secret:
             secretName: {{ default (print "%s-client-secret" .Chart.Name) .Values.client.secretName }}

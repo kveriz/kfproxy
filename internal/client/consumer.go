@@ -12,6 +12,8 @@ import (
 
 	"github.com/kveriz/kfproxy/internal/server"
 	inmem "github.com/kveriz/kfproxy/internal/storage"
+
+	i "github.com/kveriz/kfproxy/internal/init"
 )
 
 type Consumer struct {
@@ -20,7 +22,7 @@ type Consumer struct {
 	filters  []string
 }
 
-func NewConsumer(c KFConfig) *Consumer {
+func NewConsumer(c i.KFConfig) *Consumer {
 	consumer, err := kafka.NewConsumer(c.CFG)
 
 	if err != nil {
